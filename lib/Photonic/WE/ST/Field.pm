@@ -53,6 +53,20 @@ Calculates the retarded electric field for a given fixed
 Photonic::Geometry structure and given dielectric functions of
 the components.
 
+Field returns the microscopic field distribution normalized to the
+cell average of the field projected along the polarization
+vector. Returns the microscopic field per unit of macroscopic field
+along the polarization axis.
+
+Rawfield returns the field produced by a uniform external polarization
+P of unit amplitude along \hat{e}. Rawfield returns the field not
+normalized and its building process undoes normalizations done during
+the building of the states, such as the normalization of the first
+state with the metric norm of the input 1st state, b0=<Y_0|g|Y_0>, the
+normalization of the spinor state, 1/sqrt(2), normalization by the
+inverse FT, 1/N21. It is also multiplied by 4*PI to read the source as
+an external polarization.
+
 Consumes L<Photonic::Roles::Field>
 - please see for attributes.
 
@@ -102,7 +116,7 @@ sub _build_field {
     #$Es*=$bs->((0))/$self->haydock->metric->epsilon;
     my $Esp=$Es(:,(0)); # choose +k spinor component.
     my $e_0=1/($Esp->slice(":" . ",(0)" x $ndims)
-	       *$self->haydock->polarization->conj)->sumover;
+	       *$self->haydock->normalizedPolarization->conj)->sumover;
     # Normalize result so macroscopic field is 1.
     $Esp*=$e_0;
     $Esp *= $self->filter->(*1) if $self->has_filter;
@@ -141,10 +155,10 @@ sub _build_rawfield {
     my $Esp=sqrt(2)*$Es(:,(0)); # choose +k spinor component.
     $Esp *= $self->filter->(*1) if $self->has_filter;
     ##get cartesian out of the way, fourier transform, put cartesian.
-    my $field_R=GtoR($Esp, $ndims, 1);
+    my $field_R=GtoR($Esp, $ndims, 1); #this ifft includes a 1/N factor
     $field_R*=$self->haydock->B->nelem; #scale
     my $b0=$self->haydock->bs->slice('(0)'); # #First state normalization factor
-    $field_R*=$b0; #scale??
+    $field_R*=$b0; # # undoing the metric normalization of first state
     $field_R*= -4*PI; # Interpreting the first state as external polarization.
     return $field_R; #result is xy,nx,ny...
 }

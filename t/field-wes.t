@@ -118,3 +118,26 @@ my $eb=3+4*i;
     my $ftx=-4*PI*r2C(pdl [1, 0])->dummy(2,11)*$q**2/($epsM*$q**2-$k->inner($k));
     ok(Cagree($ftv, $ftx), "1D trans rawfield");
 }
+
+# test normalization of field
+{
+	my $Bt=zeroes(1,11)->yals<5; #2D flat system
+	my $epsilon=$ea*(1-$Bt)+$eb*$Bt;
+	my $gt=Photonic::Geometry::FromB->new(B=>$Bt);
+	my $mt=Photonic::WE::S::Metric->new(geometry=>$gt,
+	   epsilon=>pdl(1), wavenumber=>pdl(0.001),
+	   wavevector=>pdl([0,0.0001]));
+	my @fields=map{ # compute field for two different polarizations
+	   # normalized and not normalized
+	   my $h=Photonic::WE::S::Haydock->new(metric=>$mt,
+	   nh=>10, keepstates=>1, polarization=>$_, epsilon=>$epsilont);
+	   Photonic::WE::S::Field->new(haydock=>$h, nh=>10)->field; #xy,nx,ny
+	   } pdl([1,1])->r2C, (pdl([1,1])/sqrt(2))->r2C;
+	   # the field should be normalized no matter the norm of
+	   # the polarization vector
+	   my $eh=(pdl([1,1])/sqrt(2))->r2C;               # unit polarization
+	my $Em=$fields[0]->mv(0,-1)->clump(2)->sumover/$Bt->nelem; # <E>, xy
+    	ok(Cagree(($eh->conj*$Em)->sumover, r2C(1)),
+       	"macroscopic field projected on unit polarization is 1");
+    	ok(Cagree($fields[0], $fields[1]), "field independent of |polarization|");
+}

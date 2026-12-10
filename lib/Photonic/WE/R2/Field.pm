@@ -140,7 +140,7 @@ sub _build_field {
     my $field_G=linearCombine($giEs, $stateit); #En ^G|psi_n>
     my $Es=$self->haydock->applyMetric($field_G);
     my $e_0=1/($Es->slice(":" . ",(0)" x $ndims)
-	       *$self->haydock->polarization->conj)->sumover;
+	       *$self->haydock->normalizedPolarization->conj)->sumover;
     # Normalize result so macroscopic field is 1.
     $Es*=$e_0;
     $Es *= $self->filter->(*1) if $self->has_filter;
