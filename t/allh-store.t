@@ -67,6 +67,7 @@ my ($all_stash, $states_stash) = {};
 
 {
     #partial restore allh from previous calculation
+    unlink("$fn.states");
     my ($a, $g) = make_store(zeroes(11)->xvals<5, [1], 1, {keepStates=>1, storeAllFN=>$fn});
     is($a->iteration, 1, "Can stop before exhausting coefficients 1D L");
     my $a2=Photonic::LE::NR2::Haydock->new(geometry=>$g, nh=>10,
